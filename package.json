@@ -67,7 +67,7 @@
     "commit-and-tag-version": "^13.3.0",
     "eslint": "^10.15.0",
     "eslint-plugin-jsdoc": "^65.4.7",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.3",
     "nunjucks": "^3.2.4",
     "prettier": "^3.10.1",
     "rollup": "^4.68.3",
