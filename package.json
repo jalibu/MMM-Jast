@@ -63,7 +63,7 @@
     "@types/magicmirror-module": "^2.16.6",
     "@types/nunjucks": "^3.2.6",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "commit-and-tag-version": "^13.3.0",
     "eslint": "^10.15.0",
     "eslint-plugin-jsdoc": "^65.4.7",
