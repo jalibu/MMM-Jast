@@ -75,7 +75,7 @@
     "tslib": "^2.9.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.72.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "simple-git-hooks@2.14.0": true
