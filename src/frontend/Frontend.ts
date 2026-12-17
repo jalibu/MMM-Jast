@@ -1,6 +1,17 @@
 import Utils from './JastFrontendUtils'
 import { Config } from '../types/Config'
+import { State } from '../types/State'
 import * as Log from 'logger'
+
+interface JastModule {
+  state?: State
+  updateInterval: ReturnType<typeof setInterval> | null
+  pageInterval: ReturnType<typeof setInterval> | null
+  pageOffset: number
+  scheduleUpdate: () => void
+  schedulePaging: () => void
+  loadData: () => void
+}
 
 /**
  * Simple date formatter supporting common moment.js format tokens
@@ -21,7 +32,7 @@ function formatDate(timestamp: number, format: string): string {
     .replace('YYYY', String(date.getFullYear()))
 }
 
-Module.register<Config>('MMM-Jast', {
+Module.register<Config, JastModule>('MMM-Jast', {
   defaults: {
     currencyStyle: 'code',
     fadeSpeedInSeconds: 3.5,
@@ -146,7 +157,7 @@ Module.register<Config>('MMM-Jast', {
     this.sendSocketNotification(`JAST_STOCKS_REQUEST-${this.identifier}`, this.config)
   },
 
-  socketNotificationReceived(notificationIdentifier: string, payload: unknown) {
+  socketNotificationReceived(notificationIdentifier: string, payload: State) {
     if (notificationIdentifier === `JAST_STOCKS_RESPONSE-${this.identifier}`) {
       this.state = payload
       this.updateDom()

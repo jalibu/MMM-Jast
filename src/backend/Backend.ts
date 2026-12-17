@@ -1,5 +1,6 @@
 import NodeHelper from 'node_helper'
 import * as Log from 'logger'
+import { Config } from '../types/Config'
 import { State } from '../types/State'
 import JastBackendUtils from './JastBackendUtils'
 
@@ -17,7 +18,7 @@ module.exports = NodeHelper.create({
     Log.log(`${this.name} helper method started...`)
   },
 
-  async socketNotificationReceived(notification, payload) {
+  async socketNotificationReceived(notification: string, payload: Config) {
     if (notification.includes('JAST_STOCKS_REQUEST')) {
       const identifier = notification.substring('JAST_STOCKS_REQUEST'.length + 1)
       let stocks = await JastBackendUtils.requestStocks(payload)
