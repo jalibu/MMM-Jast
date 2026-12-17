@@ -1,22 +1,11 @@
 import * as Log from 'logger'
-import * as yahooFinance2Module from 'yahoo-finance2'
+import YahooFinance from 'yahoo-finance2'
 import type { Quote } from 'yahoo-finance2/modules/quote'
 import { Config } from '../types/Config'
 import { RawStockResponse, requiredQuoteFields } from '../types/StockResponse'
 
 interface QuoteRequestOptions {
   fetchOptions?: RequestInit
-}
-
-// TypeScript sees the namespace import, but Rollup provides the correct format at runtime
-const YahooFinance = ('default' in yahooFinance2Module
-  ? yahooFinance2Module.default
-  : yahooFinance2Module) as unknown as new (options: { suppressNotices: string[] }) => {
-  quoteCombine: (
-    symbol: string,
-    options: { fields: string[] },
-    requestOptions?: QuoteRequestOptions
-  ) => Promise<Quote | undefined>
 }
 
 // Yahoo can occasionally accept a connection but never respond; abort rather than hang the whole update.
