@@ -2,7 +2,7 @@ import * as Log from 'logger'
 import * as yahooFinance2Module from 'yahoo-finance2'
 import type { Quote } from 'yahoo-finance2/modules/quote'
 import { Config } from '../types/Config'
-import { RawStockResponse } from '../types/StockResponse'
+import { RawStockResponse, requiredQuoteFields } from '../types/StockResponse'
 
 interface QuoteRequestOptions {
   fetchOptions?: RequestInit
@@ -27,15 +27,7 @@ const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] })
 
 // quoteCombine() debounces and batches all symbols requested within the same tick into a single
 // Yahoo request, instead of one request per stock like quoteSummary() would.
-const QUOTE_FIELDS = [
-  'currency',
-  'longName',
-  'regularMarketChange',
-  'regularMarketChangePercent',
-  'regularMarketPreviousClose',
-  'regularMarketPrice',
-  'regularMarketTime'
-]
+const QUOTE_FIELDS = [...requiredQuoteFields, 'regularMarketTime'] satisfies (keyof Quote)[]
 
 const JastBackendUtils = {
   async requestStocks(config: Config): Promise<RawStockResponse[]> {
