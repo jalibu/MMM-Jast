@@ -9,10 +9,10 @@ export const requiredQuoteFields = [
   'regularMarketPreviousClose'
 ] as const satisfies readonly (keyof Quote)[]
 
-type RequiredQuote = Quote & Required<Pick<Quote, (typeof requiredQuoteFields)[number]>>
+type RequiredQuote = Required<Pick<Quote, (typeof requiredQuoteFields)[number]>>
 
 export interface RawStockResponse {
-  price?: Quote
+  price?: Quote | RequiredQuote
   meta: StockResponse['meta']
 }
 

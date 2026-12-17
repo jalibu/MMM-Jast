@@ -26,12 +26,12 @@ const env = nunjucks.configure(fileURLToPath(new URL('../..', import.meta.url)),
 env.addFilter('translate', (key: string) => key)
 
 beforeAll(async () => {
-  ;(globalThis as unknown as { config: { locale?: string } }).config = { locale: 'de-DE' }
-  ;(globalThis as unknown as { Module: { register: (name: string, props: FrontendModule) => void } }).Module = {
+  vi.stubGlobal('config', { locale: 'de-DE' })
+  vi.stubGlobal('Module', {
     register: (_name: string, props: FrontendModule) => {
       registeredModule = props
     }
-  }
+  })
 
   await import('./Frontend')
 })

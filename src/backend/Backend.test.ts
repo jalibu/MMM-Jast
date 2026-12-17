@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { StockResponse } from '../types/StockResponse'
+import type { RawStockResponse, StockResponse } from '../types/StockResponse'
 
 const mockRequestStocks = vi.fn()
 
@@ -37,7 +37,7 @@ const validStock = (overrides: Partial<StockResponse['price']> = {}): StockRespo
     regularMarketPreviousClose: 195,
     longName: 'Apple Inc.',
     ...overrides
-  } as StockResponse['price'],
+  },
   meta: { symbol: 'AAPL' }
 })
 
@@ -72,8 +72,11 @@ describe('Backend', () => {
 
   it('filters out stocks missing a required sanity field', async () => {
     const stock = validStock()
-    delete (stock.price as Record<string, unknown>).currency
-    mockRequestStocks.mockResolvedValue([stock])
+    const invalidStock: RawStockResponse = {
+      ...stock,
+      price: { ...stock.price, currency: undefined }
+    }
+    mockRequestStocks.mockResolvedValue([invalidStock])
 
     await backend.socketNotificationReceived('JAST_STOCKS_REQUEST-instance_1', { stocks: [] })
 

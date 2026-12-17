@@ -23,6 +23,25 @@ vi.mock('logger', () => ({
 
 import JastBackendUtils from './JastBackendUtils'
 
+/**
+ * Creates the Yahoo quote shape used by requestStock tests.
+ * @param overrides - Quote fields to override
+ * @returns Mock quote response
+ */
+function quoteResponse(overrides: Partial<Quote> = {}): Partial<Quote> {
+  return {
+    currency: 'USD',
+    regularMarketPrice: 200,
+    regularMarketChange: 5,
+    regularMarketChangePercent: 2.5,
+    regularMarketPreviousClose: 195,
+    regularMarketTime: new Date('2024-01-01T10:00:00.000Z'),
+    longName: 'Apple Inc.',
+    symbol: 'AAPL',
+    ...overrides
+  }
+}
+
 describe('JastBackendUtils', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -80,16 +99,7 @@ describe('JastBackendUtils', () => {
       const oldDate = new Date()
       oldDate.setHours(oldDate.getHours() - 2) // 2 hours ago
 
-      const mockResponse = {
-        currency: 'USD',
-        regularMarketPrice: 200,
-        regularMarketChange: 5,
-        regularMarketChangePercent: 2.5,
-        regularMarketPreviousClose: 195,
-        regularMarketTime: oldDate,
-        longName: 'Apple Inc.',
-        symbol: 'AAPL'
-      } as unknown as Quote
+      const mockResponse = quoteResponse({ regularMarketTime: oldDate })
 
       mockQuoteCombine.mockResolvedValue(mockResponse)
 
@@ -120,16 +130,7 @@ describe('JastBackendUtils', () => {
     })
 
     it('should pass an abort signal to time out hanging requests', async () => {
-      mockQuoteCombine.mockResolvedValue({
-        currency: 'USD',
-        regularMarketPrice: 200,
-        regularMarketChange: 5,
-        regularMarketChangePercent: 0.025,
-        regularMarketPreviousClose: 195,
-        regularMarketTime: new Date('2024-01-01T10:00:00.000Z'),
-        longName: 'Apple Inc.',
-        symbol: 'AAPL'
-      } as unknown as Quote)
+      mockQuoteCombine.mockResolvedValue(quoteResponse({ regularMarketChangePercent: 0.025 }))
 
       await JastBackendUtils.requestStocks(mockConfig)
 
@@ -143,16 +144,16 @@ describe('JastBackendUtils', () => {
     it('should convert changePercent from a percent number to a fraction (issue #101)', async () => {
       // Real-world quoteCombine() values for MSFT: -0.84% is returned as -0.83999... (percent units),
       // not as the -0.0084 fraction the rest of the app expects.
-      mockQuoteCombine.mockResolvedValue({
-        currency: 'USD',
-        regularMarketPrice: 496.82,
-        regularMarketChange: -4.19998,
-        regularMarketChangePercent: -0.83999,
-        regularMarketPreviousClose: 501.02,
-        regularMarketTime: new Date('2024-01-01T10:00:00.000Z'),
-        longName: 'Microsoft Corporation',
-        symbol: 'MSFT'
-      } as unknown as Quote)
+      mockQuoteCombine.mockResolvedValue(
+        quoteResponse({
+          regularMarketPrice: 496.82,
+          regularMarketChange: -4.19998,
+          regularMarketChangePercent: -0.83999,
+          regularMarketPreviousClose: 501.02,
+          longName: 'Microsoft Corporation',
+          symbol: 'MSFT'
+        })
+      )
 
       const configWithSingleStock: Config = {
         ...mockConfig,
@@ -165,16 +166,13 @@ describe('JastBackendUtils', () => {
     })
 
     it('should handle GBp currency conversion', async () => {
-      const mockResponse = {
+      const mockResponse = quoteResponse({
         currency: 'GBp',
         regularMarketPrice: 10000, // This should be converted to 100
         regularMarketChange: 500, // This should be converted to 5
-        regularMarketChangePercent: 2.5,
-        regularMarketPreviousClose: 195,
-        regularMarketTime: new Date('2024-01-01T10:00:00.000Z'),
         longName: 'British Company',
         symbol: 'BRIT'
-      } as unknown as Quote
+      })
 
       mockQuoteCombine.mockResolvedValue(mockResponse)
 

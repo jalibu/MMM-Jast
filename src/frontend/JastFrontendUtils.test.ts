@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { Config } from '../types/Config'
 import { StockResponse } from '../types/StockResponse'
@@ -11,6 +10,30 @@ vi.mock('logger', () => ({
 }))
 
 import JastFrontendUtils from './JastFrontendUtils'
+
+/**
+ * Creates a complete stock fixture with optional price and metadata overrides.
+ * @param price - Price fields to override
+ * @param meta - Metadata fields to override
+ * @returns Complete stock response fixture
+ */
+function stockResponse(
+  price: Partial<StockResponse['price']> = {},
+  meta: Partial<StockResponse['meta']> = {}
+): StockResponse {
+  return {
+    price: {
+      currency: 'USD',
+      regularMarketChange: 5,
+      regularMarketChangePercent: 0.025,
+      regularMarketPreviousClose: 195,
+      regularMarketPrice: 200,
+      longName: 'Apple Inc.',
+      ...price
+    },
+    meta: { symbol: 'AAPL', ...meta }
+  }
+}
 
 describe('JastFrontendUtils', () => {
   let baseConfig: Config
@@ -126,25 +149,15 @@ describe('JastFrontendUtils', () => {
   })
 
   describe('Stock Value Calculations', () => {
-    const mockStock: StockResponse = {
-      price: {
-        currency: 'USD',
-        regularMarketPrice: 200,
-        regularMarketChange: 5,
-        regularMarketChangePercent: 0.025, // Yahoo returns changePercent as a fraction, e.g. 0.025 for 2.5%
-        regularMarketPreviousClose: 195,
-        regularMarketTime: new Date('2024-01-01T10:00:00.000Z'),
-        longName: 'Apple Inc.',
-        symbol: 'AAPL'
-      } as any,
-      meta: {
-        symbol: 'AAPL',
+    const mockStock = stockResponse(
+      {},
+      {
         name: 'Apple Inc.',
         quantity: 10,
         hidden: false,
         purchasePrice: 150
       }
-    }
+    )
 
     describe('getStockChange', () => {
       it('should return regularMarketChange', () => {
@@ -188,25 +201,19 @@ describe('JastFrontendUtils', () => {
   })
 
   describe('String Formatting', () => {
-    const mockStock: StockResponse = {
-      price: {
-        currency: 'USD',
-        regularMarketPrice: 200,
+    const mockStock = stockResponse(
+      {
         regularMarketChange: 5.5,
-        regularMarketChangePercent: 0.0275, // Yahoo returns changePercent as a fraction, e.g. 0.0275 for 2.75%
-        regularMarketPreviousClose: 194.5,
-        regularMarketTime: new Date('2024-01-01T10:00:00.000Z'),
-        longName: 'Apple Inc.',
-        symbol: 'AAPL'
-      } as any,
-      meta: {
-        symbol: 'AAPL',
+        regularMarketChangePercent: 0.0275,
+        regularMarketPreviousClose: 194.5
+      },
+      {
         name: 'Apple Inc.',
         quantity: 10,
         hidden: false,
         purchasePrice: 150
       }
-    }
+    )
 
     describe('getCurrentValueAsString', () => {
       it('should format current value with currency', () => {
@@ -230,7 +237,7 @@ describe('JastFrontendUtils', () => {
       it('should handle EUR currency', () => {
         const euroStock: StockResponse = {
           ...mockStock,
-          price: { ...mockStock.price!, currency: 'EUR' }
+          price: { ...mockStock.price, currency: 'EUR' }
         }
         const formatted = JastFrontendUtils.getCurrentValueAsString(euroStock, baseConfig)
         expect(formatted).toContain('200')
@@ -333,27 +340,21 @@ describe('JastFrontendUtils', () => {
   describe('Helper Functions', () => {
     describe('getStockName', () => {
       it('should return meta name when available', () => {
-        const stock: StockResponse = {
-          price: { longName: 'Long Name', symbol: 'AAPL' } as any,
-          meta: { symbol: 'AAPL', name: 'Meta Name', quantity: 1, hidden: false }
-        }
+        const stock = stockResponse({ longName: 'Long Name' }, { name: 'Meta Name', quantity: 1, hidden: false })
         expect(JastFrontendUtils.getStockName(stock)).toBe('Meta Name')
       })
 
       it('should fallback to longName when meta name is empty', () => {
-        const stock: StockResponse = {
-          price: { longName: 'Long Name', symbol: 'AAPL' } as any,
-          meta: { symbol: 'AAPL', name: '', quantity: 1, hidden: false }
-        }
+        const stock = stockResponse({ longName: 'Long Name' }, { name: '', quantity: 1, hidden: false })
         expect(JastFrontendUtils.getStockName(stock)).toBe('Long Name')
       })
     })
 
     describe('getVisibleStocks', () => {
       const stocks: StockResponse[] = [
-        { price: { symbol: 'AAPL' } as any, meta: { symbol: 'AAPL', quantity: 1, hidden: false } },
-        { price: { symbol: 'GOOGL' } as any, meta: { symbol: 'GOOGL', quantity: 1, hidden: true } },
-        { price: { symbol: 'MSFT' } as any, meta: { symbol: 'MSFT', quantity: 1 } }
+        stockResponse({}, { symbol: 'AAPL', quantity: 1, hidden: false }),
+        stockResponse({}, { symbol: 'GOOGL', quantity: 1, hidden: true }),
+        stockResponse({}, { symbol: 'MSFT', quantity: 1 })
       ]
       const symbols = (config: Config) =>
         JastFrontendUtils.getVisibleStocks(stocks, config).map((stock) => stock.meta.symbol)
@@ -374,15 +375,10 @@ describe('JastFrontendUtils', () => {
 
   describe('View models', () => {
     const stockOf = (change: number, extra: Partial<StockResponse['meta']> = {}) =>
-      ({
-        price: {
-          regularMarketPrice: 110,
-          regularMarketChange: change,
-          regularMarketChangePercent: 0.1,
-          currency: 'USD'
-        },
-        meta: { symbol: 'AAPL', name: 'Apple', ...extra }
-      }) as StockResponse
+      stockResponse(
+        { regularMarketPrice: 110, regularMarketChange: change, regularMarketChangePercent: 0.1 },
+        { name: 'Apple', ...extra }
+      )
 
     it('derives trend and sign from the change', () => {
       const trendOf = (change: number) => JastFrontendUtils.getStockView(stockOf(change), baseConfig).change
@@ -447,7 +443,7 @@ describe('JastFrontendUtils', () => {
   })
 
   describe('getStockPage', () => {
-    const stocks = ['A', 'B', 'C', 'D', 'E'].map((symbol) => ({ meta: { symbol } }) as StockResponse)
+    const stocks = ['A', 'B', 'C', 'D', 'E'].map((symbol) => stockResponse({}, { symbol }))
     const symbols = (offset: number, pageSize: number) =>
       JastFrontendUtils.getStockPage(stocks, offset, pageSize).map((stock) => stock.meta.symbol)
 
@@ -468,24 +464,11 @@ describe('JastFrontendUtils', () => {
     describe('getPortfolio', () => {
       it('should calculate portfolio for single currency', () => {
         const stocks: StockResponse[] = [
-          {
-            price: {
-              currency: 'USD',
-              regularMarketPrice: 200,
-              regularMarketChange: 5,
-              symbol: 'AAPL'
-            } as any,
-            meta: { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: 150 }
-          },
-          {
-            price: {
-              currency: 'USD',
-              regularMarketPrice: 100,
-              regularMarketChange: 2,
-              symbol: 'MSFT'
-            } as any,
-            meta: { symbol: 'MSFT', quantity: 5, hidden: false, purchasePrice: 80 }
-          }
+          stockResponse({}, { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: 150 }),
+          stockResponse(
+            { regularMarketPrice: 100, regularMarketChange: 2 },
+            { symbol: 'MSFT', quantity: 5, hidden: false, purchasePrice: 80 }
+          )
         ]
 
         const config = {
@@ -506,24 +489,11 @@ describe('JastFrontendUtils', () => {
 
       it('should separate multiple currencies', () => {
         const stocks: StockResponse[] = [
-          {
-            price: {
-              currency: 'USD',
-              regularMarketPrice: 200,
-              regularMarketChange: 5,
-              symbol: 'AAPL'
-            } as any,
-            meta: { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: 150 }
-          },
-          {
-            price: {
-              currency: 'EUR',
-              regularMarketPrice: 100,
-              regularMarketChange: 2,
-              symbol: 'BMW'
-            } as any,
-            meta: { symbol: 'BMW', quantity: 5, hidden: false, purchasePrice: 80 }
-          }
+          stockResponse({}, { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: 150 }),
+          stockResponse(
+            { currency: 'EUR', regularMarketPrice: 100, regularMarketChange: 2 },
+            { symbol: 'BMW', quantity: 5, hidden: false, purchasePrice: 80 }
+          )
         ]
 
         const config = {
@@ -542,15 +512,7 @@ describe('JastFrontendUtils', () => {
 
       it('should skip stocks without quantity', () => {
         const stocks: StockResponse[] = [
-          {
-            price: {
-              currency: 'USD',
-              regularMarketPrice: 200,
-              regularMarketChange: 5,
-              symbol: 'AAPL'
-            } as any,
-            meta: { symbol: 'AAPL', quantity: undefined, hidden: false, purchasePrice: 150 }
-          }
+          stockResponse({}, { symbol: 'AAPL', quantity: undefined, hidden: false, purchasePrice: 150 })
         ]
 
         const config = {
@@ -564,15 +526,7 @@ describe('JastFrontendUtils', () => {
 
       it('should use current value as purchase value when no purchase price', () => {
         const stocks: StockResponse[] = [
-          {
-            price: {
-              currency: 'USD',
-              regularMarketPrice: 200,
-              regularMarketChange: 5,
-              symbol: 'AAPL'
-            } as any,
-            meta: { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: undefined }
-          }
+          stockResponse({}, { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: undefined })
         ]
 
         const config = {
