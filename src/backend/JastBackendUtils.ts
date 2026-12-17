@@ -2,7 +2,7 @@ import * as Log from 'logger'
 import * as yahooFinance2Module from 'yahoo-finance2'
 import type { Quote } from 'yahoo-finance2/modules/quote'
 import { Config } from '../types/Config'
-import { StockResponse } from '../types/StockResponse'
+import { RawStockResponse } from '../types/StockResponse'
 
 interface QuoteRequestOptions {
   fetchOptions?: RequestInit
@@ -38,7 +38,7 @@ const QUOTE_FIELDS = [
 ]
 
 const JastBackendUtils = {
-  async requestStocks(config: Config): Promise<StockResponse[]> {
+  async requestStocks(config: Config): Promise<RawStockResponse[]> {
     const stocks = []
     // All requests start at roughly the same time, so they can share one timeout budget.
     const requestOptions: QuoteRequestOptions = {

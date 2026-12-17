@@ -150,49 +150,17 @@ describe('JastFrontendUtils', () => {
       it('should return regularMarketChange', () => {
         expect(JastFrontendUtils.getStockChange(mockStock)).toBe(5)
       })
-
-      it('should return 0 when price is undefined', () => {
-        const stockWithoutPrice: StockResponse = {
-          ...mockStock,
-          price: undefined
-        }
-        expect(JastFrontendUtils.getStockChange(stockWithoutPrice)).toBe(0)
-      })
-
-      it('should return 0 when regularMarketChange is undefined', () => {
-        const stock: StockResponse = {
-          ...mockStock,
-          price: { ...mockStock.price!, regularMarketChange: undefined as any }
-        }
-        expect(JastFrontendUtils.getStockChange(stock)).toBe(0)
-      })
     })
 
     describe('getStockChangePercent', () => {
       it('should return regularMarketChangePercent', () => {
         expect(JastFrontendUtils.getStockChangePercent(mockStock)).toBe(0.025)
       })
-
-      it('should return 0 when price is undefined', () => {
-        const stockWithoutPrice: StockResponse = {
-          ...mockStock,
-          price: undefined
-        }
-        expect(JastFrontendUtils.getStockChangePercent(stockWithoutPrice)).toBe(0)
-      })
     })
 
     describe('getCurrentValue', () => {
       it('should return regularMarketPrice', () => {
         expect(JastFrontendUtils.getCurrentValue(mockStock)).toBe(200)
-      })
-
-      it('should return 0 when price is undefined', () => {
-        const stockWithoutPrice: StockResponse = {
-          ...mockStock,
-          price: undefined
-        }
-        expect(JastFrontendUtils.getCurrentValue(stockWithoutPrice)).toBe(0)
       })
     })
 
@@ -378,14 +346,6 @@ describe('JastFrontendUtils', () => {
           meta: { symbol: 'AAPL', name: '', quantity: 1, hidden: false }
         }
         expect(JastFrontendUtils.getStockName(stock)).toBe('Long Name')
-      })
-
-      it('should return empty string when no name available', () => {
-        const stock: StockResponse = {
-          price: { symbol: 'AAPL' } as any,
-          meta: { symbol: 'AAPL', quantity: 1, hidden: false }
-        }
-        expect(JastFrontendUtils.getStockName(stock)).toBe('')
       })
     })
 
@@ -602,22 +562,6 @@ describe('JastFrontendUtils', () => {
         expect(portfolio).toHaveLength(0)
       })
 
-      it('should skip stocks without price', () => {
-        const stocks: StockResponse[] = [
-          {
-            meta: { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: 150 }
-          }
-        ]
-
-        const config = {
-          ...baseConfig,
-          stocks: [{ symbol: 'AAPL', quantity: 10, purchasePrice: 150 }]
-        }
-        const portfolio = JastFrontendUtils.getPortfolio(stocks, config)
-
-        expect(portfolio).toHaveLength(0)
-      })
-
       it('should use current value as purchase value when no purchase price', () => {
         const stocks: StockResponse[] = [
           {
@@ -638,27 +582,6 @@ describe('JastFrontendUtils', () => {
         const portfolio = JastFrontendUtils.getPortfolio(stocks, config)
 
         expect(portfolio[0].purchaseValue).toBe(2000) // currentStockValue when no purchasePrice
-      })
-
-      it('should handle missing regularMarketChange gracefully', () => {
-        const stocks: StockResponse[] = [
-          {
-            price: {
-              currency: 'USD',
-              regularMarketPrice: 200,
-              symbol: 'AAPL'
-            } as any,
-            meta: { symbol: 'AAPL', quantity: 10, hidden: false, purchasePrice: 150 }
-          }
-        ]
-
-        const config = {
-          ...baseConfig,
-          stocks: [{ symbol: 'AAPL', quantity: 10, purchasePrice: 150 }]
-        }
-        const portfolio = JastFrontendUtils.getPortfolio(stocks, config)
-
-        expect(portfolio[0].oldValue).toBe(2000) // 200*10 (no change)
       })
     })
 

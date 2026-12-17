@@ -2,16 +2,17 @@ import NodeHelper from 'node_helper'
 import * as Log from 'logger'
 import { Config } from '../types/Config'
 import { State } from '../types/State'
+import { RawStockResponse, requiredQuoteFields, StockResponse } from '../types/StockResponse'
 import JastBackendUtils from './JastBackendUtils'
 
-const sanityFields = [
-  'regularMarketChange',
-  'regularMarketChangePercent',
-  'regularMarketPrice',
-  'currency',
-  'longName',
-  'regularMarketPreviousClose'
-]
+/**
+ * Narrows an API response to the complete quote shape consumed by the frontend.
+ * @param stock - Stock data returned by Yahoo Finance
+ * @returns Whether the stock contains all required quote fields
+ */
+function hasRequiredQuoteFields(stock: RawStockResponse): stock is StockResponse {
+  return stock.price !== undefined && requiredQuoteFields.every((field) => stock.price?.[field] !== undefined)
+}
 
 module.exports = NodeHelper.create({
   start() {
@@ -21,20 +22,16 @@ module.exports = NodeHelper.create({
   async socketNotificationReceived(notification: string, payload: Config) {
     if (notification.includes('JAST_STOCKS_REQUEST')) {
       const identifier = notification.substring('JAST_STOCKS_REQUEST'.length + 1)
-      let stocks = await JastBackendUtils.requestStocks(payload)
-
-      stocks = stocks.filter((stock) =>
-        sanityFields.every((item) => {
-          if (Object.prototype.hasOwnProperty.call(stock.price, item)) {
-            return true
-          }
-          Log.warn(
-            `Skipped symbol '${stock.meta.symbol}' as it's response did not have required property '${item}'. This is usually the case when a symbol is misspelled`
-          )
-
-          return false
-        })
-      )
+      const stocks = (await JastBackendUtils.requestStocks(payload)).filter((stock): stock is StockResponse => {
+        if (hasRequiredQuoteFields(stock)) {
+          return true
+        }
+        const missingField = requiredQuoteFields.find((field) => stock.price?.[field] === undefined)
+        Log.warn(
+          `Skipped symbol '${stock.meta.symbol}' as it's response did not have required property '${missingField}'. This is usually the case when a symbol is misspelled`
+        )
+        return false
+      })
 
       const response: State = {
         lastUpdate: Date.now(),

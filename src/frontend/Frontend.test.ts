@@ -256,8 +256,19 @@ describe('Frontend', () => {
       'renders only visible stocks in %s, unless showHiddenStocks is enabled',
       (displayMode) => {
         const instance = createInstance({ displayMode })
+        const price = {
+          currency: 'USD',
+          longName: 'Stock',
+          regularMarketChange: 0,
+          regularMarketChangePercent: 0,
+          regularMarketPreviousClose: 100,
+          regularMarketPrice: 100
+        }
         instance.socketNotificationReceived('JAST_STOCKS_RESPONSE-instance_1', {
-          stocks: [{ meta: { symbol: 'A', name: 'Visible' } }, { meta: { symbol: 'H', name: 'Hidden', hidden: true } }],
+          stocks: [
+            { price, meta: { symbol: 'A', name: 'Visible' } },
+            { price, meta: { symbol: 'H', name: 'Hidden', hidden: true } }
+          ],
           lastUpdate: 0
         })
         const render = () => env.render('templates/MMM-Jast.njk', instance.getTemplateData())

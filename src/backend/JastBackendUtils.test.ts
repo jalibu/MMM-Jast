@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { Quote } from 'yahoo-finance2/modules/quote'
 import { Config } from '../types/Config'
-import { StockResponse } from '../types/StockResponse'
+import { RawStockResponse } from '../types/StockResponse'
 
 // JastBackendUtils now creates its YahooFinance instance at module load time, so the mock
 // needs to exist before that import runs too - vi.hoisted() lifts it above the imports.
@@ -98,7 +98,7 @@ describe('JastBackendUtils', () => {
         maxChangeAge: 3600000 // 1 hour in milliseconds
       }
 
-      const result: StockResponse[] = await JastBackendUtils.requestStocks(configWithMaxAge)
+      const result: RawStockResponse[] = await JastBackendUtils.requestStocks(configWithMaxAge)
 
       expect(result).toHaveLength(2)
       expect(result[0]).toMatchObject({
@@ -159,7 +159,7 @@ describe('JastBackendUtils', () => {
         stocks: [{ symbol: 'MSFT', quantity: 1 }]
       }
 
-      const result: StockResponse[] = await JastBackendUtils.requestStocks(configWithSingleStock)
+      const result: RawStockResponse[] = await JastBackendUtils.requestStocks(configWithSingleStock)
 
       expect(result[0].price?.regularMarketChangePercent).toBeCloseTo(-0.0083999, 6)
     })
@@ -191,7 +191,7 @@ describe('JastBackendUtils', () => {
         ]
       }
 
-      const result: StockResponse[] = await JastBackendUtils.requestStocks(configWithGBP)
+      const result: RawStockResponse[] = await JastBackendUtils.requestStocks(configWithGBP)
 
       expect(result[0].price?.currency).toBe('GBP')
       expect(result[0].price?.regularMarketPrice).toBe(100)
@@ -201,7 +201,7 @@ describe('JastBackendUtils', () => {
     it('should return an empty list without calling the API when stocks is empty', async () => {
       const configWithNoStocks: Config = { ...mockConfig, stocks: [] }
 
-      const result: StockResponse[] = await JastBackendUtils.requestStocks(configWithNoStocks)
+      const result: RawStockResponse[] = await JastBackendUtils.requestStocks(configWithNoStocks)
 
       expect(result).toEqual([])
       expect(mockQuoteCombine).not.toHaveBeenCalled()
@@ -210,7 +210,7 @@ describe('JastBackendUtils', () => {
     it('should handle API errors gracefully', async () => {
       mockQuoteCombine.mockRejectedValue(new Error('API Error'))
 
-      const result: StockResponse[] = await JastBackendUtils.requestStocks(mockConfig)
+      const result: RawStockResponse[] = await JastBackendUtils.requestStocks(mockConfig)
 
       expect(result).toHaveLength(0)
       expect(mockQuoteCombine).toHaveBeenCalledTimes(2)
@@ -220,7 +220,7 @@ describe('JastBackendUtils', () => {
       // quoteCombine() resolves with `undefined` (not a rejection) for unknown/misspelled symbols.
       mockQuoteCombine.mockResolvedValue(undefined)
 
-      const result: StockResponse[] = await JastBackendUtils.requestStocks(mockConfig)
+      const result: RawStockResponse[] = await JastBackendUtils.requestStocks(mockConfig)
 
       expect(result).toHaveLength(0)
     })
