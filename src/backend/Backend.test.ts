@@ -95,7 +95,13 @@ describe('Backend', () => {
   })
 
   it('ignores notifications it is not responsible for', async () => {
-    await backend.socketNotificationReceived('SOME_OTHER_NOTIFICATION', {})
+    for (const notification of [
+      'SOME_OTHER_NOTIFICATION',
+      'OTHER_JAST_STOCKS_REQUEST-instance_1',
+      'JAST_STOCKS_REQUEST'
+    ]) {
+      await backend.socketNotificationReceived(notification, {})
+    }
 
     expect(backend.sendSocketNotification).not.toHaveBeenCalled()
     expect(mockRequestStocks).not.toHaveBeenCalled()

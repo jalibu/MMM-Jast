@@ -5,6 +5,8 @@ import { State } from '../types/State'
 import { RawStockResponse, requiredQuoteFields, StockResponse } from '../types/StockResponse'
 import JastBackendUtils from './JastBackendUtils'
 
+const requestNotificationPrefix = 'JAST_STOCKS_REQUEST-'
+
 /**
  * Narrows an API response to the complete quote shape consumed by the frontend.
  * @param stock - Stock data returned by Yahoo Finance
@@ -20,8 +22,8 @@ module.exports = NodeHelper.create({
   },
 
   async socketNotificationReceived(notification: string, payload: Config) {
-    if (notification.includes('JAST_STOCKS_REQUEST')) {
-      const identifier = notification.substring('JAST_STOCKS_REQUEST'.length + 1)
+    if (notification.startsWith(requestNotificationPrefix)) {
+      const identifier = notification.slice(requestNotificationPrefix.length)
       const stocks = (await JastBackendUtils.requestStocks(payload)).filter((stock): stock is StockResponse => {
         if (hasRequiredQuoteFields(stock)) {
           return true
