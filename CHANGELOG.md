@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.13.1](https://github.com/jalibu/MMM-Jast/compare/v2.13.0...v2.13.1) (2026-12-17)
+
+### Fixed
+
+- **backend:** require notification request prefix ([63edaac](https://github.com/jalibu/MMM-Jast/commit/63edaac209315517f2355f5799cf508ff02460eb))
+
+### Chores
+
+- update devDependencies ([cfebcd5](https://github.com/jalibu/MMM-Jast/commit/cfebcd544098645771649330e9dad2955c24245a))
+
+### Code Refactoring
+
+- **types:** narrow validated stock responses ([f3a73b0](https://github.com/jalibu/MMM-Jast/commit/f3a73b08c81fbf979cebe08986d1c79f384731b8))
+- **types:** share quote field definition ([5542ff4](https://github.com/jalibu/MMM-Jast/commit/5542ff4158bda14d1802e110b0d6e855c62761ff))
+- **types:** simplify Yahoo Finance import ([ce09407](https://github.com/jalibu/MMM-Jast/commit/ce09407e0f7ef01dcbf0d5c440433759b67d62f9))
+- **types:** strengthen MagicMirror module types ([3537a4b](https://github.com/jalibu/MMM-Jast/commit/3537a4b833dcea27f1734538fbd096abb7d82649))
+
+### Tests
+
+- **types:** strengthen stock fixtures ([8edfc08](https://github.com/jalibu/MMM-Jast/commit/8edfc08abfb33007b2a8441a34d12481e9718da3))
+
 ## [2.13.0](https://github.com/jalibu/MMM-Jast/compare/v2.12.0...v2.13.0) (2026-11-14)
 
 ### Added
