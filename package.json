@@ -68,7 +68,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-jsdoc": "^65.8.5",
     "lint-staged": "^17.7.0",
-    "nunjucks": "^3.2.4",
+    "nunjucks": "^3.2.5",
     "prettier": "^3.10.3",
     "rollup": "^4.71.1",
     "simple-git-hooks": "^2.14.0",
